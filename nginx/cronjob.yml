@@ -1,0 +1,37 @@
+apiVersion: batch/v1
+kind: CronJob
+metadata:
+  name: minute-backup
+spec:
+  schedule: "*/1 * * * *"  # every minute
+  jobTemplate:
+    spec:
+      template:
+        metadata:
+          labels:
+            app: minute-backup
+        spec:
+          containers:
+            - name: backup-container
+              image: busybox
+              command:
+                - sh
+                - -c
+                - >
+                  echo "Backup started at $(date)";
+                  mkdir -p /backups && mkdir -p /demo-data;
+                  echo "Sample data" > /demo-data/file.txt;
+                  cp -r /demo-data/* /backups/;
+                  echo "Backup completed at $(date)";
+              volumeMounts:
+                - name: data-volume
+                  mountPath: /demo-data
+                - name: backup-volume
+                  mountPath: /backups
+          restartPolicy: Never
+          volumes:
+            - name: data-volume
+              emptyDir: {}
+            - name: backup-volume
+              emptyDir: {}
+
